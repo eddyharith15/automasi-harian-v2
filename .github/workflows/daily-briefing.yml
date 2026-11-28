@@ -1,0 +1,27 @@
+name: 📋 Taklimat Pagi — Automasi Harian
+
+on:
+  schedule:
+    # 7:00 AM MYT = 23:00 UTC hari sebelumnya
+    - cron: '0 23 * * *'
+  workflow_dispatch:
+
+jobs:
+  taklimat-pagi:
+    runs-on: ubuntu-latest
+    name: Hantar Taklimat Pagi ke Telegram
+
+    steps:
+      - name: 📥 Checkout repositori
+        uses: actions/checkout@v4
+
+      - name: 🐍 Sediakan Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 🚀 Jalankan Taklimat Pagi
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python main.py
