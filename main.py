@@ -149,6 +149,9 @@ def main():
     prayers = safe_fetch(prayer_times, now.date(), "JAKIM")
     weather = safe_fetch(forecast, now.date(), "Open-Meteo")
     message = build_message(now, prayers, weather)
+    if not args.preview:
+        from project_monitor import project_lines
+        message += "\n\n" + "\n".join(project_lines())
     if args.preview:
         print(message)
         return 0
