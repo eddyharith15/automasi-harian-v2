@@ -44,7 +44,9 @@ def prayer_times(today):
     data = get_json("https://www.e-solat.gov.my/index.php?" + query)
     for row in data.get("prayerTime", []):
         try:
-            row_date = datetime.strptime(row["date"], "%d-%b-%Y").date()
+            day, month, year = row["date"].split("-")
+            aliases = {"mac":"Mar", "mei":"May", "ogo":"Aug", "okt":"Oct", "dis":"Dec"}
+            row_date = datetime.strptime(f"{day}-{aliases.get(month.lower(), month)}-{year}", "%d-%b-%Y").date()
             if row_date != today:
                 continue
             return {name: datetime.strptime(row[key], "%H:%M:%S").strftime("%H:%M")
