@@ -1,0 +1,42 @@
+name: 📰 Berita 60 Saat
+
+on:
+  schedule:
+    # 20:30 MYT = 12:30 UTC
+    - cron: '30 12 * * *'
+  workflow_dispatch:
+    inputs:
+      send_test:
+        description: Hantar satu mesej ujian ke Telegram
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: edyupdatebot-evening-news
+  cancel-in-progress: false
+
+jobs:
+  berita:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Semak format tanpa hantar
+        if: github.event_name == 'workflow_dispatch' && !inputs.send_test
+        run: python news_digest.py preview
+      - name: Hantar ringkasan ke Telegram
+        if: github.event_name == 'schedule' || inputs.send_test
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DIGEST_MODE: ${{ github.event_name == 'schedule' && 'scheduled' || 'test' }}
+        run: python news_digest.py "$DIGEST_MODE"
