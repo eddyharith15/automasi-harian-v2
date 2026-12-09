@@ -152,6 +152,8 @@ def main():
     if not args.preview:
         from project_monitor import project_lines
         message += "\n\n" + "\n".join(project_lines())
+        from quota_report import quota_lines
+        message += "\n\n" + "\n".join(quota_lines())
     if args.preview:
         print(message)
         return 0
