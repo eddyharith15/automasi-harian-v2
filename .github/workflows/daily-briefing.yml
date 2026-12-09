@@ -6,6 +6,10 @@ on:
     - cron: '0 23 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+  actions: read
+
 jobs:
   taklimat-pagi:
     runs-on: ubuntu-latest
@@ -22,6 +26,9 @@ jobs:
 
       - name: 🚀 Jalankan Taklimat Pagi
         env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PROJECT_MONITOR_TOKEN: ${{ secrets.PROJECT_MONITOR_TOKEN }}
+          PROJECT_HEALTH_CHECKS: ${{ secrets.PROJECT_HEALTH_CHECKS }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python main.py
